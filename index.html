@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Time Tracker</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #fff;
+      color: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.625rem;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .screen.active { display: flex; }
+
+    h2 {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border: 1px solid #e0e0e0;
+      background: #fff;
+      color: #111;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-radius: 5px;
+      text-align: left;
+    }
+
+    button:hover { background: #f7f7f7; }
+
+    .row-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .key {
+      font-size: 0.7rem;
+      color: #bbb;
+      background: #f2f2f2;
+      padding: 0.2em 0.5em;
+      border-radius: 3px;
+      font-family: monospace;
+      flex-shrink: 0;
+    }
+
+    #btn-new-project {
+      color: #aaa;
+      border-style: dashed;
+    }
+
+    #new-project-input {
+      display: none;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    #new-project-input.visible { display: flex; }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 5px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus { border-color: #111; }
+
+    #btn-confirm-project {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+      text-align: center;
+    }
+
+    #btn-confirm-project:hover { background: #333; }
+
+    .btn-expand {
+      border: none;
+      background: none;
+      color: #ccc;
+      font-size: 0.75rem;
+      padding: 0.2rem;
+      text-align: center;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-expand:hover { color: #888; background: none; }
+
+    .wt-name { display: block; }
+    .wt-sub  { display: block; font-size: 0.75rem; color: #aaa; margin-top: 0.15rem; }
+
+    #confirmation-msg {
+      font-size: 0.95rem;
+      color: #555;
+      text-align: center;
+    }
+
+    #screen-blocked p {
+      font-size: 0.95rem;
+      color: #555;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .project-selected {
+      border-color: #111;
+      background: #f9f9f9;
+    }
+
+    .inline-worktypes {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      padding-left: 1rem;
+    }
+    a.logs-link {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      font-size: 0.7rem;
+      color: #ccc;
+      text-decoration: none;
+    }
+
+    a.logs-link:hover { color: #999; }
+
+    .project-row {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .project-row .row-btn {
+      flex: 1;
+      width: auto;
+      min-width: 0;
+    }
+
+    .project-row.has-menu:hover .key { visibility: hidden; }
+
+    .dots-btn {
+      position: absolute;
+      right: 0.625rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: none;
+      color: #c8c8c8;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      border-radius: 3px;
+      opacity: 0;
+      padding: 0;
+      transition: opacity 0.1s;
+      z-index: 1;
+    }
+
+    .project-row:hover .dots-btn,
+    .dots-btn.active { opacity: 1; }
+
+    .dots-btn:hover { background: rgba(0,0,0,0.05); color: #777; }
+
+    .project-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 2px);
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+      z-index: 200;
+      min-width: 148px;
+      overflow: hidden;
+    }
+
+    .menu-item {
+      display: block;
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: #555;
+      text-align: left;
+      background: none;
+      border: none;
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    .menu-item:hover { background: #f5f5f5; color: #222; }
+
+    .rename-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      border-bottom: 1px solid #ccc;
+      background: transparent;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: #111;
+      outline: none;
+      padding: 0;
+    }
+
+    .rename-input:focus { border-bottom-color: #888; }
+  </style>
+</head>
+<body>
+
+  <a href="logs.html" class="logs-link">view logs →</a>
+
+  <div id="screen-project" class="screen">
+    <h2>What did you work on?</h2>
+    <div id="project-buttons"></div>
+    <button id="btn-new-project">+ New project</button>
+    <div id="new-project-input">
+      <input type="text" id="new-project-name" placeholder="Project name" autocomplete="off">
+      <button id="btn-confirm-project">Confirm</button>
+    </div>
+  </div>
+
+  <div id="screen-blocked" class="screen">
+    <p>Outside working hours.<br>Come back between 9:00 and 18:00 Brussels time.</p>
+  </div>
+
+  <div id="screen-done" class="screen">
+    <p id="confirmation-msg"></p>
+  </div>
+
+  <script>
+    let appData        = { projects: [], entries: [] };
+    let recentProjects  = [];
+    let extrasExpanded  = false;
+    let idleTimer       = null;
+
+    function resetIdleTimer() {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => window.close(), 10000);
+    }
+
+    document.addEventListener('click', resetIdleTimer);
+    document.addEventListener('keydown', resetIdleTimer);
+
+    // ── Data layer ────────────────────────────────────────────────────────────
+
+    async function loadData() {
+      try {
+        const res = await fetch('/api/data');
+        appData = await res.json();
+        localStorage.setItem('timetracker', JSON.stringify(appData));
+      } catch {
+        const stored = localStorage.getItem('timetracker');
+        appData = stored ? JSON.parse(stored) : { projects: [], entries: [] };
+      }
+    }
+
+    async function saveData() {
+      localStorage.setItem('timetracker', JSON.stringify(appData));
+      try {
+        await fetch('/api/data', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(appData)
+        });
+      } catch (e) { console.error('Save failed:', e); }
+    }
+
+    function upsertProject(name) {
+      const idx = appData.projects.findIndex(p => p.name === name);
+      if (idx >= 0) appData.projects[idx].lastUsed = Date.now();
+      else appData.projects.push({ name, lastUsed: Date.now() });
+      saveData();
+    }
+
+    const FIXED_PROJECTS  = ['Internal', 'Non-work'];
+    const PROJECT_COLORS  = ['#8B78A3','#87966B','#C48A46','#B07D73','#5F948B','#B37454'];
+    const INTERNAL_COLOR  = '#7B8794';
+    const NONWORK_COLOR   = '#D7C6B1';
+
+    function projectColor(name) {
+      if (name === 'Non-work') return NONWORK_COLOR;
+      if (name === 'Internal') return INTERNAL_COLOR;
+      const idx = appData.projects.findIndex(p => p.name === name);
+      return PROJECT_COLORS[(idx < 0 ? 0 : idx) % PROJECT_COLORS.length];
+    }
+
+    function logEntry(project, workType) {
+      appData.entries.push({ timestamp: new Date().toISOString(), project, workType });
+      if (!FIXED_PROJECTS.includes(project)) upsertProject(project);
+      else saveData();
+    }
+
+    // ── Screens ───────────────────────────────────────────────────────────────
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function done(label) {
+      document.getElementById('confirmation-msg').textContent = label;
+      showScreen('screen-done');
+      setTimeout(() => {
+        window.close();
+        setTimeout(() => {
+          extrasExpanded = false;
+          renderProjects();
+          showScreen('screen-project');
+        }, 200);
+      }, 1500);
+    }
+
+    // ── Project list ──────────────────────────────────────────────────────────
+
+    function appendProjectItem(container, p, keyNum) {
+      const isFixed = FIXED_PROJECTS.includes(p.name);
+      const row = document.createElement('div');
+      row.className = 'project-row';
+
+      const btn = document.createElement('button');
+      btn.className = 'row-btn';
+      btn.style.borderLeft = `3px solid ${projectColor(p.name)}`;
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'project-name';
+      nameSpan.textContent = p.name;
+      btn.appendChild(nameSpan);
+
+      if (keyNum) {
+        const keySpan = document.createElement('span');
+        keySpan.className = 'key';
+        keySpan.textContent = keyNum;
+        btn.appendChild(keySpan);
+      }
+
+      btn.addEventListener('click', () => pickProject(p.name));
+      row.appendChild(btn);
+
+      if (!isFixed) {
+        row.classList.add('has-menu');
+        const dotsBtn = document.createElement('button');
+        dotsBtn.className = 'dots-btn';
+        dotsBtn.setAttribute('aria-label', 'Project actions');
+        dotsBtn.textContent = '···';
+
+        const menu = document.createElement('div');
+        menu.className = 'project-menu';
+        menu.hidden = true;
+
+        const renameItem = document.createElement('button');
+        renameItem.className = 'menu-item';
+        renameItem.textContent = 'Rename project';
+        menu.appendChild(renameItem);
+
+        dotsBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          const isOpen = !menu.hidden;
+          closeAllMenus();
+          if (!isOpen) {
+            menu.hidden = false;
+            dotsBtn.classList.add('active');
+          }
+        });
+
+        renameItem.addEventListener('click', e => {
+          e.stopPropagation();
+          closeAllMenus();
+          startRename(p, nameSpan, btn, dotsBtn);
+        });
+
+        menu.addEventListener('click', e => e.stopPropagation());
+
+        row.appendChild(dotsBtn);
+        row.appendChild(menu);
+      }
+
+      container.appendChild(row);
+    }
+
+    function closeAllMenus() {
+      document.querySelectorAll('.project-menu').forEach(m => m.hidden = true);
+      document.querySelectorAll('.dots-btn').forEach(d => d.classList.remove('active'));
+    }
+
+    async function renameProject(oldName, newName) {
+      if (!newName || newName === oldName) return false;
+      if (appData.projects.some(p => p.name === newName)) return false;
+      const proj = appData.projects.find(p => p.name === oldName);
+      if (!proj) return false;
+      proj.name = newName;
+      appData.entries.forEach(e => { if (e.project === oldName) e.project = newName; });
+      await saveData();
+      return true;
+    }
+
+    function startRename(p, nameSpan, btn, dotsBtn) {
+      const originalName = p.name;
+      let cancelled = false;
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'rename-input';
+      input.value = originalName;
+
+      btn.style.pointerEvents = 'none';
+      dotsBtn.style.opacity = '0';
+      nameSpan.replaceWith(input);
+
+      input.addEventListener('click', e => e.stopPropagation());
+
+      function restore(name) {
+        nameSpan.textContent = name;
+        input.replaceWith(nameSpan);
+        btn.style.pointerEvents = '';
+        dotsBtn.style.opacity = '';
+      }
+
+      input.addEventListener('blur', async () => {
+        if (cancelled) { restore(originalName); return; }
+        const newName = input.value.trim();
+        const ok = await renameProject(originalName, newName);
+        restore(ok ? newName : originalName);
+      });
+
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+        if (e.key === 'Escape') { cancelled = true; input.blur(); }
+      });
+
+      input.focus();
+      input.select();
+    }
+
+    function renderProjects() {
+      const all = appData.projects
+        .filter(p => !FIXED_PROJECTS.includes(p.name))
+        .sort((a, b) => b.lastUsed - a.lastUsed);
+
+      recentProjects = all.slice(0, 3);
+      recentProjects.push({ name: 'Internal' });
+      recentProjects.push({ name: 'Non-work' });
+      const extras = all.slice(3);
+
+      const container = document.getElementById('project-buttons');
+      container.innerHTML = '';
+      container.style.cssText = 'display:flex;flex-direction:column;gap:0.625rem;';
+
+      recentProjects.forEach((p, i) => appendProjectItem(container, p, i + 1));
+
+      if (extras.length > 0) {
+        const extrasDiv = document.createElement('div');
+        extrasDiv.style.cssText = `display:${extrasExpanded ? 'flex' : 'none'};flex-direction:column;gap:0.625rem;`;
+        extras.forEach(p => appendProjectItem(extrasDiv, p, null));
+        container.appendChild(extrasDiv);
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.className = 'btn-expand';
+        toggleBtn.textContent = extrasExpanded ? '▲' : '▼';
+        toggleBtn.addEventListener('click', () => {
+          extrasExpanded = !extrasExpanded;
+          renderProjects();
+        });
+        container.appendChild(toggleBtn);
+      }
+    }
+
+    function pickProject(name) {
+      logEntry(name, null);
+      done(`Logged: ${name}`);
+    }
+
+    // ── New project flow ──────────────────────────────────────────────────────
+
+    document.getElementById('btn-new-project').addEventListener('click', () => {
+      document.getElementById('new-project-input').classList.add('visible');
+      document.getElementById('new-project-name').focus();
+    });
+
+    function confirmNewProject() {
+      const input = document.getElementById('new-project-name');
+      const name  = input.value.trim();
+      if (!name) return;
+      upsertProject(name);
+      input.value = '';
+      document.getElementById('new-project-input').classList.remove('visible');
+      renderProjects();
+      pickProject(name);
+    }
+
+    document.getElementById('btn-confirm-project').addEventListener('click', confirmNewProject);
+    document.getElementById('new-project-name').addEventListener('keydown', e => {
+      if (e.key === 'Enter') confirmNewProject();
+    });
+
+    // ── Keyboard shortcuts ────────────────────────────────────────────────────
+
+    document.addEventListener('keydown', e => {
+      if (document.activeElement === document.getElementById('new-project-name')) return;
+      if (document.querySelector('.screen.active').id !== 'screen-project') return;
+
+      const idx = parseInt(e.key) - 1;
+      if (isNaN(idx) || idx < 0) return;
+      if (idx < recentProjects.length) pickProject(recentProjects[idx].name);
+    });
+
+    document.addEventListener('click', closeAllMenus);
+
+    // ── Hours guard ───────────────────────────────────────────────────────────
+
+    function isBrusselsWorkHours() {
+      const hour = parseInt(
+        new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Europe/Brussels' })
+          .format(new Date())
+      );
+      return hour >= 9 && hour < 18;
+    }
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+
+    async function init() {
+      if (!isBrusselsWorkHours()) {
+        showScreen('screen-blocked');
+        return;
+      }
+      await loadData();
+      renderProjects();
+      showScreen('screen-project');
+      resetIdleTimer();
+    }
+
+    init();
+  </script>
+</body>
+</html>

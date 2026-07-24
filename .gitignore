@@ -1,0 +1,8 @@
+# gstack browser session artifacts (QA/audit logs, not part of the app)
+.gstack/
+
+# macOS
+.DS_Store
+
+# Local runtime data lives in ~/.timetracker/data.json, never in the repo
+data.json
