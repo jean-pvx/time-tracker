@@ -9,8 +9,8 @@
 
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: #fff;
-      color: #111;
+      background: linear-gradient(180deg, #BEBEB0 0%, #CACABC 45%, #D6D6C8 100%);
+      color: #202020;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -32,7 +32,7 @@
     h2 {
       font-size: 0.75rem;
       font-weight: 500;
-      color: #999;
+      color: #6F6F6A;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       margin-bottom: 0.5rem;
@@ -41,9 +41,9 @@
     button {
       width: 100%;
       padding: 0.875rem 1rem;
-      border: 1px solid #e0e0e0;
-      background: #fff;
-      color: #111;
+      border: 1px solid #D9D7D0;
+      background: #FAF9F5;
+      color: #202020;
       font-size: 0.95rem;
       cursor: pointer;
       border-radius: 5px;
@@ -60,7 +60,7 @@
 
     .key {
       font-size: 0.7rem;
-      color: #bbb;
+      color: #6F6F6A;
       background: #f2f2f2;
       padding: 0.2em 0.5em;
       border-radius: 3px;
@@ -69,7 +69,7 @@
     }
 
     #btn-new-project {
-      color: #aaa;
+      color: #6F6F6A;
       border-style: dashed;
     }
 
@@ -84,27 +84,27 @@
     input[type="text"] {
       width: 100%;
       padding: 0.875rem 1rem;
-      border: 1px solid #e0e0e0;
+      border: 1px solid #D9D7D0;
       border-radius: 5px;
       font-size: 0.95rem;
       outline: none;
     }
 
-    input[type="text"]:focus { border-color: #111; }
+    input[type="text"]:focus { border-color: #202020; }
 
     #btn-confirm-project {
-      background: #111;
+      background: #ED8008;
       color: #fff;
-      border-color: #111;
+      border-color: #ED8008;
       text-align: center;
     }
 
-    #btn-confirm-project:hover { background: #333; }
+    #btn-confirm-project:hover { background: #C96D07; }
 
     .btn-expand {
       border: none;
       background: none;
-      color: #ccc;
+      color: #6F6F6A;
       font-size: 0.75rem;
       padding: 0.2rem;
       text-align: center;
@@ -112,27 +112,27 @@
       width: 100%;
     }
 
-    .btn-expand:hover { color: #888; background: none; }
+    .btn-expand:hover { color: #202020; background: none; }
 
     .wt-name { display: block; }
-    .wt-sub  { display: block; font-size: 0.75rem; color: #aaa; margin-top: 0.15rem; }
+    .wt-sub  { display: block; font-size: 0.75rem; color: #6F6F6A; margin-top: 0.15rem; }
 
     #confirmation-msg {
       font-size: 0.95rem;
-      color: #555;
+      color: #6F6F6A;
       text-align: center;
     }
 
     #screen-blocked p {
       font-size: 0.95rem;
-      color: #555;
+      color: #6F6F6A;
       text-align: center;
       line-height: 1.6;
     }
 
     .project-selected {
-      border-color: #111;
-      background: #f9f9f9;
+      border-color: #202020;
+      background: #FAF9F5;
     }
 
     .inline-worktypes {
@@ -146,11 +146,22 @@
       bottom: 1rem;
       right: 1rem;
       font-size: 0.7rem;
-      color: #ccc;
+      color: #6F6F6A;
       text-decoration: none;
     }
 
-    a.logs-link:hover { color: #999; }
+    a.logs-link:hover { color: #202020; }
+
+    a.brand {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 1.75rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.01em;
+      color: #6F6F6A;
+      text-decoration: none;
+    }
+    a.brand:hover { color: #ED8008; }
 
     .project-row {
       position: relative;
@@ -178,7 +189,7 @@
       justify-content: center;
       border: none;
       background: none;
-      color: #c8c8c8;
+      color: #6F6F6A;
       font-size: 0.7rem;
       letter-spacing: 0.15em;
       cursor: pointer;
@@ -192,14 +203,14 @@
     .project-row:hover .dots-btn,
     .dots-btn.active { opacity: 1; }
 
-    .dots-btn:hover { background: rgba(0,0,0,0.05); color: #777; }
+    .dots-btn:hover { background: rgba(0,0,0,0.05); color: #202020; }
 
     .project-menu {
       position: absolute;
       right: 0;
       top: calc(100% + 2px);
-      background: #fff;
-      border: 1px solid #e8e8e8;
+      background: #FAF9F5;
+      border: 1px solid #D9D7D0;
       border-radius: 6px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.07);
       z-index: 200;
@@ -212,7 +223,7 @@
       width: 100%;
       padding: 8px 12px;
       font-size: 0.82rem;
-      color: #555;
+      color: #6F6F6A;
       text-align: left;
       background: none;
       border: none;
@@ -220,27 +231,72 @@
       cursor: pointer;
     }
 
-    .menu-item:hover { background: #f5f5f5; color: #222; }
+    .menu-item:hover { background: #f5f5f5; color: #202020; }
 
     .rename-input {
       flex: 1;
       min-width: 0;
       border: none;
-      border-bottom: 1px solid #ccc;
+      border-bottom: 1px solid #D9D7D0;
       background: transparent;
       font-size: 0.95rem;
       font-family: inherit;
-      color: #111;
+      color: #202020;
       outline: none;
       padding: 0;
     }
 
-    .rename-input:focus { border-bottom-color: #888; }
+    .rename-input:focus { border-bottom-color: #202020; }
+
+    /* ── Work-type tray (Sell / Build / Other) ── */
+    .project-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .type-tray {
+      display: flex;
+      gap: 0.375rem;
+      flex-shrink: 0;
+      max-width: 0;
+      margin-left: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: max-width 0.25s ease, margin-left 0.25s ease, opacity 0.2s ease;
+    }
+
+    .project-row.open .type-tray {
+      max-width: 190px;
+      margin-left: 0.375rem;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .type-btn {
+      width: auto;
+      flex: 0 0 auto;
+      padding: 0.875rem 0.7rem;
+      font-size: 0.85rem;
+      text-align: center;
+      transform: translateX(16px);
+      transition: transform 0.25s ease, background 0.1s, border-color 0.1s;
+    }
+
+    .project-row.open .type-btn { transform: none; }
+    .type-btn:hover { border-color: #202020; background: #FAF9F5; }
+
+    .project-row.open .row-btn { border-color: #202020; }
+    .project-row.open .key,
+    .project-row.open .dots-btn { display: none; }
   </style>
 </head>
 <body>
 
-  <a href="logs.html" class="logs-link">view logs →</a>
+  <a href="logbook.html" class="logs-link">view logs →</a>
+  <a href="logbook.html" class="brand">Logbook</a>
 
   <div id="screen-project" class="screen">
     <h2>What did you work on?</h2>
@@ -265,6 +321,9 @@
     let recentProjects  = [];
     let extrasExpanded  = false;
     let idleTimer       = null;
+    let openRowName     = null;   // project whose Sell/Build/Other tray is open
+    let rowEls          = {};     // project name → row element
+    const WORK_TYPES    = ['Sell', 'Build', 'Other'];
 
     function resetIdleTimer() {
       clearTimeout(idleTimer);
@@ -306,9 +365,9 @@
     }
 
     const FIXED_PROJECTS  = ['Internal', 'Non-work'];
-    const PROJECT_COLORS  = ['#8B78A3','#87966B','#C48A46','#B07D73','#5F948B','#B37454'];
-    const INTERNAL_COLOR  = '#7B8794';
-    const NONWORK_COLOR   = '#D7C6B1';
+    const PROJECT_COLORS  = ['#BF7C2A','#C09C6F','#5F503E','#9C9C9C','#E1E4E1'];
+    const INTERNAL_COLOR  = '#A7AEB4';
+    const NONWORK_COLOR   = '#C7C3A5';
 
     function projectColor(name) {
       if (name === 'Non-work') return NONWORK_COLOR;
@@ -366,8 +425,25 @@
         btn.appendChild(keySpan);
       }
 
-      btn.addEventListener('click', () => pickProject(p.name));
-      row.appendChild(btn);
+      btn.addEventListener('click', () => selectProject(p.name));
+
+      if (!isFixed) {
+        const tray = document.createElement('div');
+        tray.className = 'type-tray';
+        WORK_TYPES.forEach(type => {
+          const tb = document.createElement('button');
+          tb.className = 'type-btn';
+          tb.textContent = type;
+          tb.tabIndex = -1;
+          tb.addEventListener('click', () => pickProject(p.name, type));
+          tray.appendChild(tb);
+        });
+        rowEls[p.name] = row;
+        row.appendChild(btn);
+        row.appendChild(tray);
+      } else {
+        row.appendChild(btn);
+      }
 
       if (!isFixed) {
         row.classList.add('has-menu');
@@ -476,6 +552,7 @@
 
       const container = document.getElementById('project-buttons');
       container.innerHTML = '';
+      rowEls = {};
       container.style.cssText = 'display:flex;flex-direction:column;gap:0.625rem;';
 
       recentProjects.forEach((p, i) => appendProjectItem(container, p, i + 1));
@@ -495,11 +572,37 @@
         });
         container.appendChild(toggleBtn);
       }
+
+      // Keep the tray open across re-renders (e.g. expanding extras)
+      if (openRowName && rowEls[openRowName]) rowEls[openRowName].classList.add('open');
+      else openRowName = null;
     }
 
-    function pickProject(name) {
-      logEntry(name, null);
-      done(`Logged: ${name}`);
+    function openTypes(name) {
+      closeTypes();
+      const row = rowEls[name];
+      if (!row) return;
+      closeAllMenus();
+      row.classList.add('open');
+      openRowName = name;
+    }
+
+    function closeTypes() {
+      document.querySelectorAll('.project-row.open').forEach(r => r.classList.remove('open'));
+      openRowName = null;
+    }
+
+    // Click / number key on a project: fixed ones log directly, others open the tray
+    function selectProject(name) {
+      if (FIXED_PROJECTS.includes(name)) { pickProject(name); return; }
+      if (openRowName === name) closeTypes();
+      else openTypes(name);
+    }
+
+    function pickProject(name, workType = null) {
+      openRowName = null;
+      logEntry(name, workType);
+      done(workType ? `Logged: ${name} · ${workType}` : `Logged: ${name}`);
     }
 
     // ── New project flow ──────────────────────────────────────────────────────
@@ -517,7 +620,7 @@
       input.value = '';
       document.getElementById('new-project-input').classList.remove('visible');
       renderProjects();
-      pickProject(name);
+      selectProject(name);
     }
 
     document.getElementById('btn-confirm-project').addEventListener('click', confirmNewProject);
@@ -528,12 +631,20 @@
     // ── Keyboard shortcuts ────────────────────────────────────────────────────
 
     document.addEventListener('keydown', e => {
-      if (document.activeElement === document.getElementById('new-project-name')) return;
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       if (document.querySelector('.screen.active').id !== 'screen-project') return;
+
+      if (e.key === 'Escape' && openRowName) { closeTypes(); return; }
 
       const idx = parseInt(e.key) - 1;
       if (isNaN(idx) || idx < 0) return;
-      if (idx < recentProjects.length) pickProject(recentProjects[idx].name);
+
+      // Tray open: 1/2/3 = Sell/Build/Other
+      if (openRowName) {
+        if (idx < WORK_TYPES.length) pickProject(openRowName, WORK_TYPES[idx]);
+        return;
+      }
+      if (idx < recentProjects.length) selectProject(recentProjects[idx].name);
     });
 
     document.addEventListener('click', closeAllMenus);
@@ -551,7 +662,8 @@
     // ── Init ──────────────────────────────────────────────────────────────────
 
     async function init() {
-      if (!isBrusselsWorkHours()) {
+      const wantsNewProject = location.hash === '#new-project';
+      if (!isBrusselsWorkHours() && !wantsNewProject) {
         showScreen('screen-blocked');
         return;
       }
@@ -559,6 +671,10 @@
       renderProjects();
       showScreen('screen-project');
       resetIdleTimer();
+      if (wantsNewProject) {
+        document.getElementById('btn-new-project').click();
+        history.replaceState(null, '', location.pathname + location.search);
+      }
     }
 
     init();
