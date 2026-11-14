@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logbook</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <span class="wordmark">Logbook</span>
+      <button class="link" id="btn-logbook">View log →</button>
+    </header>
+
+    <div class="section">
+      <p class="label">Active days</p>
+      <div class="days" id="days" role="group" aria-label="Active days">
+        <button class="day" data-day="1" aria-pressed="false" title="Monday">M</button>
+        <button class="day" data-day="2" aria-pressed="false" title="Tuesday">T</button>
+        <button class="day" data-day="3" aria-pressed="false" title="Wednesday">W</button>
+        <button class="day" data-day="4" aria-pressed="false" title="Thursday">T</button>
+        <button class="day" data-day="5" aria-pressed="false" title="Friday">F</button>
+        <button class="day" data-day="6" aria-pressed="false" title="Saturday">S</button>
+        <button class="day" data-day="0" aria-pressed="false" title="Sunday">S</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="label">Hours</p>
+      <div class="range">
+        <select class="select" id="from" aria-label="From"></select>
+        <span class="range-sep">to</span>
+        <select class="select" id="to" aria-label="To"></select>
+      </div>
+      <p class="hint" id="hint"></p>
+    </div>
+
+    <div class="section">
+      <div class="toggle-row">
+        <label class="label" for="askType">Sell / Build / Other</label>
+        <label class="toggle" aria-label="Ask Sell, Build or Other">
+          <input type="checkbox" id="askType">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <button class="log-now" id="btn-log">Log this hour</button>
+
+  </div>
+  <script src="store.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

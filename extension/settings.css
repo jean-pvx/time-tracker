@@ -1,0 +1,209 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Same family as Unplug: warm paper, quiet greys, one muted accent used only
+   on active / selected / focus states. Accent = Logbook's first project colour. */
+:root {
+  --ink:          #3a3530;
+  --muted:        #6a6460;
+  --faint:        #b0aaa4;
+  --paper:        #fdfaf6;
+  --field:        #f2ede7;
+  --field-hover:  #ede9e3;
+  --accent:       #b07a3c;
+  --accent-deep:  #9a6a33;
+}
+
+body {
+  width: 264px;
+  background: var(--paper);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  padding: 22px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Header */
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.wordmark {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.link {
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 11.5px;
+  color: var(--faint);
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+.link:hover { color: var(--ink); }
+
+/* Section */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--faint);
+  letter-spacing: 0.01em;
+}
+
+/* Days */
+
+.days {
+  display: flex;
+  gap: 3px;
+}
+
+.day {
+  flex: 1;
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #aca7a2;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 140ms ease, color 140ms ease;
+}
+.day:hover        { background: var(--field-hover); color: #5a5450; }
+.day.active       { background: var(--accent); color: var(--paper); }
+.day.active:hover { background: var(--accent-deep); color: var(--paper); }
+.day:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Hours: From – To */
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.range-sep {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.select {
+  flex: 1;
+  padding: 9px 11px;
+  font-size: 15px;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--field);
+  border: none;
+  border-radius: 7px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  text-align: center;
+  text-align-last: center;
+  transition: background 140ms ease;
+}
+.select:hover { background: var(--field-hover); }
+.select:focus-visible { box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+/* Toggle */
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.toggle {
+  position: relative;
+  display: inline-block;
+  width: 38px;
+  height: 22px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  background: #d4cfc9;
+  border-radius: 22px;
+  transition: background 200ms ease;
+}
+
+.slider::before {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 3px;
+  top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 200ms ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+input:checked + .slider         { background: var(--accent); }
+input:checked + .slider::before { transform: translateX(16px); }
+input:focus-visible + .slider   { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Log now */
+
+.log-now {
+  width: 100%;
+  padding: 10px 11px;
+  border: none;
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+.log-now:hover { background: var(--field-hover); }
+.log-now:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

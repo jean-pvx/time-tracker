@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Time Tracker</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #BEBEB0 0%, #CACABC 45%, #D6D6C8 100%);
+      color: #202020;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.625rem;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .screen.active { display: flex; }
+
+    h2 {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #6F6F6A;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border: 1px solid #D9D7D0;
+      background: #FAF9F5;
+      color: #202020;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-radius: 5px;
+      text-align: left;
+    }
+
+    button:hover { background: #f7f7f7; }
+
+    .row-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .key {
+      font-size: 0.7rem;
+      color: #6F6F6A;
+      background: #f2f2f2;
+      padding: 0.2em 0.5em;
+      border-radius: 3px;
+      font-family: monospace;
+      flex-shrink: 0;
+    }
+
+    #btn-new-project {
+      color: #6F6F6A;
+      border-style: dashed;
+    }
+
+    #new-project-input {
+      display: none;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    #new-project-input.visible { display: flex; }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border: 1px solid #D9D7D0;
+      border-radius: 5px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus { border-color: #202020; }
+
+    #btn-confirm-project {
+      background: #ED8008;
+      color: #fff;
+      border-color: #ED8008;
+      text-align: center;
+    }
+
+    #btn-confirm-project:hover { background: #C96D07; }
+
+    .btn-expand {
+      border: none;
+      background: none;
+      color: #6F6F6A;
+      font-size: 0.75rem;
+      padding: 0.2rem;
+      text-align: center;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-expand:hover { color: #202020; background: none; }
+
+    .wt-name { display: block; }
+    .wt-sub  { display: block; font-size: 0.75rem; color: #6F6F6A; margin-top: 0.15rem; }
+
+    #confirmation-msg {
+      font-size: 0.95rem;
+      color: #6F6F6A;
+      text-align: center;
+    }
+
+    #screen-blocked p {
+      font-size: 0.95rem;
+      color: #6F6F6A;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .project-selected {
+      border-color: #202020;
+      background: #FAF9F5;
+    }
+
+    .inline-worktypes {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      padding-left: 1rem;
+    }
+    a.logs-link {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      font-size: 0.7rem;
+      color: #6F6F6A;
+      text-decoration: none;
+    }
+
+    a.logs-link:hover { color: #202020; }
+
+    a.brand {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 1.75rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.01em;
+      color: #6F6F6A;
+      text-decoration: none;
+    }
+    a.brand:hover { color: #ED8008; }
+
+    .project-row {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .project-row .row-btn {
+      flex: 1;
+      width: auto;
+      min-width: 0;
+    }
+
+    .project-row.has-menu:hover .key { visibility: hidden; }
+
+    .dots-btn {
+      position: absolute;
+      right: 0.625rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: none;
+      color: #6F6F6A;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      border-radius: 3px;
+      opacity: 0;
+      padding: 0;
+      transition: opacity 0.1s;
+      z-index: 1;
+    }
+
+    .project-row:hover .dots-btn,
+    .dots-btn.active { opacity: 1; }
+
+    .dots-btn:hover { background: rgba(0,0,0,0.05); color: #202020; }
+
+    .project-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 2px);
+      background: #FAF9F5;
+      border: 1px solid #D9D7D0;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+      z-index: 200;
+      min-width: 148px;
+      overflow: hidden;
+    }
+
+    .menu-item {
+      display: block;
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: #6F6F6A;
+      text-align: left;
+      background: none;
+      border: none;
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    .menu-item:hover { background: #f5f5f5; color: #202020; }
+
+    .rename-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      border-bottom: 1px solid #D9D7D0;
+      background: transparent;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: #202020;
+      outline: none;
+      padding: 0;
+    }
+
+    .rename-input:focus { border-bottom-color: #202020; }
+
+    /* ── Work-type tray (Sell / Build / Other) ── */
+    .project-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .type-tray {
+      display: flex;
+      gap: 0.375rem;
+      flex-shrink: 0;
+      max-width: 0;
+      margin-left: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: max-width 0.25s ease, margin-left 0.25s ease, opacity 0.2s ease;
+    }
+
+    .project-row.open .type-tray {
+      max-width: 190px;
+      margin-left: 0.375rem;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .type-btn {
+      width: auto;
+      flex: 0 0 auto;
+      padding: 0.875rem 0.7rem;
+      font-size: 0.85rem;
+      text-align: center;
+      transform: translateX(16px);
+      transition: transform 0.25s ease, background 0.1s, border-color 0.1s;
+    }
+
+    .project-row.open .type-btn { transform: none; }
+    .type-btn:hover { border-color: #202020; background: #FAF9F5; }
+
+    .project-row.open .row-btn { border-color: #202020; }
+    .project-row.open .key,
+    .project-row.open .dots-btn { display: none; }
+  </style>
+</head>
+<body>
+
+  <a href="logbook.html" class="logs-link">view logs →</a>
+  <a href="logbook.html" class="brand">Logbook</a>
+
+  <div id="screen-project" class="screen">
+    <h2>What did you work on?</h2>
+    <div id="project-buttons"></div>
+    <button id="btn-new-project">+ New project</button>
+    <div id="new-project-input">
+      <input type="text" id="new-project-name" placeholder="Project name" autocomplete="off">
+      <button id="btn-confirm-project">Confirm</button>
+    </div>
+  </div>
+
+  <div id="screen-blocked" class="screen">
+    <p>Outside your logging hours.<br>Change days and hours from the Logbook icon in the toolbar.</p>
+  </div>
+
+  <div id="screen-done" class="screen">
+    <p id="confirmation-msg"></p>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
