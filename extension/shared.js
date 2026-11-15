@@ -1,8 +1,10 @@
-// Helpers shared by the Logbook and the Projects page (both load store.js first).
+// Helpers shared by the tracker, the Logbook and the Projects page (all load
+// store.js first).
 
-const NONWORK_COLOR  = '#C7C3A5';
-const INTERNAL_COLOR = '#A7AEB4';
-const PROJECT_COLORS = ['#BF7C2A','#C09C6F','#5F503E','#9C9C9C','#E1E4E1'];
+// The one place project colours are defined (the original palette).
+const PROJECT_COLORS = ['#8B78A3','#87966B','#C48A46','#B07D73','#5F948B','#B37454'];
+const INTERNAL_COLOR = '#7B8794';
+const NONWORK_COLOR  = '#D7C6B1';
 const FIXED_LAST     = ['Internal', 'Non-work'];
 
 // A project's colour comes from its position in data.projects.

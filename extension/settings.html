@@ -49,6 +49,19 @@
 
     <button class="log-now" id="btn-log">Log this hour</button>
 
+    <details class="diag" id="diag">
+      <summary>Diagnostics</summary>
+      <div class="diag-body">
+        <p id="diag-next"></p>
+        <ol class="diag-list" id="diag-list"></ol>
+        <div class="diag-actions">
+          <button class="link" id="btn-test">Test: pop up in 1 minute</button>
+          <button class="link" id="btn-copy">Copy</button>
+        </div>
+        <p id="diag-note" hidden></p>
+      </div>
+    </details>
+
   </div>
   <script src="store.js"></script>
   <script src="settings.js"></script>

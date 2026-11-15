@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Logbook",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Hourly time tracker: one click logs what you worked on.",
   "permissions": ["storage", "unlimitedStorage", "alarms"],
   "host_permissions": ["http://localhost:7734/*"],

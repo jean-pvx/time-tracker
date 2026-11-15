@@ -108,3 +108,25 @@ function isLoggingTime(settings) {
   if (!settings.days.includes(day) || !settings.hours.length) return false;
   return hour >= Math.min(...settings.hours) && hour <= Math.max(...settings.hours);
 }
+
+// ── Diagnostics ───────────────────────────────────────────────────────────
+// The last TRACE_MAX hourly check-in events (scheduled, fired, opened,
+// skipped + why), shown under "Diagnostics" in the toolbar popup.
+
+const TRACE_KEY = 'alarmTrace';
+const TRACE_MAX = 20;
+let traceQueue  = Promise.resolve();   // one write at a time
+
+function addTrace(kind, detail = '') {
+  traceQueue = traceQueue.then(async () => {
+    const got  = await chrome.storage.local.get(TRACE_KEY);
+    const list = [...(got[TRACE_KEY] || []), { t: Date.now(), kind, detail }];
+    await chrome.storage.local.set({ [TRACE_KEY]: list.slice(-TRACE_MAX) });
+  }).catch(e => console.error('Trace failed:', e));
+  return traceQueue;
+}
+
+async function loadTrace() {
+  const got = await chrome.storage.local.get(TRACE_KEY);
+  return got[TRACE_KEY] || [];
+}
