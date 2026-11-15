@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projects · Logbook</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Same palette as the Logbook: white, near-black, one neutral grey, orange on hover. */
+    :root {
+      --grey:  #8F8F8F;
+      --faint: rgba(143, 143, 143, 0.35);
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #FFFFFF;
+      color: #202020;
+      padding: 10vh 2rem 4rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page {
+      width: 78%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .back {
+      font-size: 0.75rem;
+      color: var(--grey);
+      text-decoration: none;
+      line-height: 1.4;
+    }
+    .back:hover { color: #ED8008; }
+
+    .title {
+      font-size: 0.75rem;
+      color: var(--grey);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Keeps the title centred between the back link and an empty right side. */
+    .topbar-spacer { visibility: hidden; }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+      padding-top: 2.25rem;
+    }
+
+    .fixed {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .proj {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .proj-head,
+    .proj-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .proj-name {
+      font-size: 0.85rem;
+      color: #202020;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .proj-hours {
+      font-size: 0.8rem;
+      color: var(--grey);
+      font-variant-numeric: tabular-nums;
+      flex: none;
+    }
+
+    .proj-bar {
+      display: flex;
+      height: 3px;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .proj-meta {
+      font-size: 0.75rem;
+      color: var(--grey);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .proj-other { opacity: 0.6; }
+
+    .proj-dates { flex: none; }
+
+    .empty {
+      font-size: 0.8rem;
+      color: var(--grey);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a href="logbook.html" class="back">‹ Logbook</a>
+      <span class="title">Projects</span>
+      <span class="back topbar-spacer" aria-hidden="true">‹ Logbook</span>
+    </header>
+
+    <div id="list" class="list"></div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="shared.js"></script>
+  <script src="projects.js"></script>
+</body>
+</html>

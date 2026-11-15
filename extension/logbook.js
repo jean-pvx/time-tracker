@@ -2,11 +2,6 @@ const TZ           = 'Europe/Brussels';
 let SLOTS = DEFAULT_SETTINGS.hours.slice(); // hours shown in Day view — from the toolbar settings
 const MONTHS_SHORT  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONTHS_FULL   = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const NONWORK_COLOR  = '#C7C3A5';
-const INTERNAL_COLOR = '#A7AEB4';
-const PROJECT_COLORS = ['#BF7C2A','#C09C6F','#5F503E','#9C9C9C','#E1E4E1'];
-
-const FIXED_LAST   = ['Internal', 'Non-work'];
 const PROJECT_ROWS = 5; // fixed row budget so the table never resizes — across weeks, months, or tabs
 
 let currentView = 'week';
@@ -22,18 +17,6 @@ let projects  = [];
 let notes     = {};
 
 // ── Date helpers ────────────────────────────────────────────────────────
-
-function brusselsDateStr(isoStr) {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'
-  }).format(new Date(isoStr));
-}
-
-function brusselsHour(isoStr) {
-  return parseInt(new Intl.DateTimeFormat('en-GB', {
-    timeZone: TZ, hour: 'numeric', hour12: false
-  }).format(new Date(isoStr)), 10);
-}
 
 function todayBrussels() {
   return new Intl.DateTimeFormat('en-CA', {
@@ -150,13 +133,9 @@ function monthSegments(dates) {
 async function loadEntries() {
   const data = await loadData();
   projects  = data.projects || [];
-  processed = (data.entries || []).map(e => ({
-    dateStr:  brusselsDateStr(e.timestamp),
-    hour:     brusselsHour(e.timestamp),
-    project:  e.project,
-  }));
+  processed = processEntries(data.entries);
   notes = data.notes || {};
-  buildSlotIndex();
+  slotIndex = buildSlots(processed);
   SLOTS = (await loadSettings()).hours.slice().sort((a, b) => a - b);
 }
 
@@ -165,33 +144,12 @@ function noteKey(dateStr, hour) {
 }
 
 function projectColor(name) {
-  if (name === 'Non-work') return NONWORK_COLOR;
-  if (name === 'Internal') return INTERNAL_COLOR;
-  const idx = projects.findIndex(p => p.name === name);
-  return PROJECT_COLORS[(idx < 0 ? 0 : idx) % PROJECT_COLORS.length];
+  return colorFor(name, projects);
 }
 
 // date -> { hour -> dominant entry }, rebuilt on every load. Counts every hour
 // that has data, not just the selected ones, so changing settings never hides time.
 let slotIndex = {};
-
-function buildSlotIndex() {
-  const buckets = {};
-  for (const e of processed) {
-    const day = buckets[e.dateStr] || (buckets[e.dateStr] = {});
-    (day[e.hour] || (day[e.hour] = [])).push(e);
-  }
-  slotIndex = {};
-  for (const [date, hours] of Object.entries(buckets)) {
-    slotIndex[date] = {};
-    for (const [hour, inSlot] of Object.entries(hours)) {
-      const counts = {};
-      for (const e of inSlot) counts[e.project] = (counts[e.project] || 0) + 1;
-      const project = Object.keys(counts).reduce((a, b) => counts[a] >= counts[b] ? a : b);
-      slotIndex[date][hour] = inSlot.find(e => e.project === project);
-    }
-  }
-}
 
 function dominantEntry(dateStr, hour) {
   return (slotIndex[dateStr] && slotIndex[dateStr][hour]) || null;
@@ -205,6 +163,24 @@ function slotCount(projectName, dateStr) {
 
 function hoursLabel(slots) {
   return `${slots}h`;
+}
+
+// One quiet line under the period: "Sell 40% · Build 60%". Nothing at all
+// when the period has no Sell or Build hours.
+function appendRatioLine(dates, wrap) {
+  let sell = 0, build = 0;
+  for (const d of dates) {
+    for (const e of Object.values(slotIndex[d] || {})) {
+      if (e.workType === 'Sell') sell++;
+      else if (e.workType === 'Build') build++;
+    }
+  }
+  const label = sellBuildLabel(sellBuildSplit(sell, build));
+  if (!label) return;
+  const line = document.createElement('div');
+  line.className = 'sum-ratio';
+  line.textContent = label;
+  wrap.appendChild(line);
 }
 
 // Projects with at least one entry across the given dates, in canonical order.
@@ -314,10 +290,14 @@ function renderSummary(dates, segments, headerLabels, wrap) {
 
   const totalHours = ([...dynamicAll, ...fixed]).reduce((sum, p) => sum + p.slots, 0);
   const totalStr = `${totalHours}`;
+  const foot = document.createElement('div');
+  foot.className = 'sum-foot';
   const total = document.createElement('div');
   total.className = 'sum-total';
   total.textContent = `${totalStr} ${totalHours === 1 ? 'hour' : 'hours'} recorded`;
-  list.appendChild(total);
+  foot.appendChild(total);
+  appendRatioLine(dates, foot);
+  list.appendChild(foot);
 
   wrap.appendChild(list);
 }
@@ -425,6 +405,10 @@ function renderDayLog(dateStr, wrap) {
     list.appendChild(row);
   });
 
+  const foot = document.createElement('div');
+  foot.className = 'sum-foot';
+  appendRatioLine([dateStr], foot);
+  if (foot.firstChild) list.appendChild(foot);
   wrap.appendChild(list);
 }
 
