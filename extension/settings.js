@@ -96,3 +96,66 @@ document.getElementById('btn-logbook').addEventListener('click', async () => {
   settings = await loadSettings();
   render();
 })();
+
+// ── Diagnostics ───────────────────────────────────────────────────────────
+// What the hourly check-in did lately (newest first), so it can be reported.
+
+const diagEl  = document.getElementById('diag');
+const nextEl  = document.getElementById('diag-next');
+const listEl  = document.getElementById('diag-list');
+const noteEl  = document.getElementById('diag-note');
+const stamp   = new Intl.DateTimeFormat('en-GB', {
+  timeZone: STORE_TZ, weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+});
+const when    = ms => stamp.format(new Date(ms));
+
+let diagLines = [];
+
+async function renderDiagnostics() {
+  const [trace, alarm] = await Promise.all([loadTrace(), chrome.alarms.get('hourly-prompt')]);
+  const next = alarm
+    ? `Next alarm: ${when(alarm.scheduledTime)}`
+    : 'No alarm set. Reload the extension in brave://extensions.';
+  const events = trace.slice().reverse().map(e => `${when(e.t)}  ${e.kind}${e.detail ? ' · ' + e.detail : ''}`);
+
+  nextEl.textContent = next;
+  listEl.innerHTML = '';
+  (events.length ? events : ['Nothing yet.']).forEach(line => {
+    const li = document.createElement('li');
+    li.textContent = line;
+    listEl.appendChild(li);
+  });
+
+  const { from, to } = range();
+  diagLines = [
+    `Logbook ${chrome.runtime.getManifest().version} · Mac time zone ${Intl.DateTimeFormat().resolvedOptions().timeZone}`,
+    `Days ${settings.days.join(',')} (0 = Sun) · hours ${fmt(from)}–${fmt(to)}`,
+    next,
+    ...events,
+  ];
+}
+
+function showNote(text) {
+  noteEl.textContent = text;
+  noteEl.hidden = false;
+}
+
+diagEl.addEventListener('toggle', () => { if (diagEl.open) renderDiagnostics(); });
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes[TRACE_KEY] && diagEl.open) renderDiagnostics();
+});
+
+document.getElementById('btn-test').addEventListener('click', async () => {
+  const res = await chrome.runtime.sendMessage({ type: 'test-alarm' });
+  showNote(res && res.when
+    ? `It will pop up at ${when(res.when)}. Switch to another app now: Brave should come to the front.`
+    : 'Could not set the test alarm.');
+  renderDiagnostics();
+});
+
+document.getElementById('btn-copy').addEventListener('click', async () => {
+  await renderDiagnostics();
+  await navigator.clipboard.writeText(diagLines.join('\n'));
+  showNote('Copied. Paste it in a message.');
+});

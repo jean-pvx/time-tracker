@@ -4,15 +4,15 @@
   padding: 0;
 }
 
-/* Same family as Unplug: warm paper, quiet greys, one muted accent used only
-   on active / selected / focus states. Accent = Logbook's first project colour. */
+/* Same family as Unplug: quiet greys, one muted accent used only on active /
+   selected / focus states. Plain white like the rest of the Logbook: fields are
+   white with a hairline instead of a cream fill. */
 :root {
   --ink:          #3a3530;
   --muted:        #6a6460;
   --faint:        #b0aaa4;
-  --paper:        #fdfaf6;
-  --field:        #f2ede7;
-  --field-hover:  #ede9e3;
+  --paper:        #FFFFFF;
+  --line:         rgba(143, 143, 143, 0.35);
   --accent:       #b07a3c;
   --accent-deep:  #9a6a33;
 }
@@ -103,7 +103,7 @@ header {
   padding: 0;
   transition: background 140ms ease, color 140ms ease;
 }
-.day:hover        { background: var(--field-hover); color: #5a5450; }
+.day:hover        { color: var(--ink); }
 .day.active       { background: var(--accent); color: var(--paper); }
 .day.active:hover { background: var(--accent-deep); color: var(--paper); }
 .day:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -128,17 +128,17 @@ header {
   font-family: inherit;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
-  background: var(--field);
-  border: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
   border-radius: 7px;
   outline: none;
   cursor: pointer;
   appearance: none;
   text-align: center;
   text-align-last: center;
-  transition: background 140ms ease;
+  transition: border-color 140ms ease;
 }
-.select:hover { background: var(--field-hover); }
+.select:hover { border-color: var(--faint); }
 .select:focus-visible { box-shadow: inset 0 0 0 1.5px var(--accent); }
 
 /* Toggle */
@@ -196,14 +196,60 @@ input:focus-visible + .slider   { outline: 2px solid var(--accent); outline-offs
 .log-now {
   width: 100%;
   padding: 10px 11px;
-  border: none;
+  border: 1px solid var(--line);
   border-radius: 7px;
-  background: var(--field);
+  background: var(--paper);
   color: var(--ink);
   font-family: inherit;
   font-size: 13px;
   cursor: pointer;
-  transition: background 140ms ease;
+  transition: border-color 140ms ease;
 }
-.log-now:hover { background: var(--field-hover); }
+.log-now:hover { border-color: var(--faint); }
 .log-now:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Diagnostics: one quiet line at the bottom, opens to the last 20 events */
+
+.diag {
+  margin-top: -8px;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.diag summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  transition: color 140ms ease;
+}
+.diag summary::-webkit-details-marker { display: none; }
+.diag summary::before      { content: '\25B8\00A0'; }
+.diag[open] summary::before { content: '\25BE\00A0'; }
+.diag summary:hover        { color: var(--ink); }
+
+.diag-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.diag-list {
+  list-style: none;
+  max-height: 168px;
+  overflow-y: auto;
+  font-size: 10.5px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+
+.diag-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.diag .link { padding: 0; font-size: 11px; }
+

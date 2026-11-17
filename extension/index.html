@@ -7,9 +7,16 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* Same look as the Logbook: white, near-black, one neutral grey (and, at
+       low opacity, hairlines), and the orange accent. */
+    :root {
+      --grey:  #8F8F8F;
+      --faint: rgba(143, 143, 143, 0.35);
+    }
+
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: linear-gradient(180deg, #BEBEB0 0%, #CACABC 45%, #D6D6C8 100%);
+      background: #FFFFFF;
       color: #202020;
       display: flex;
       align-items: center;
@@ -32,7 +39,7 @@
     h2 {
       font-size: 0.75rem;
       font-weight: 500;
-      color: #6F6F6A;
+      color: var(--grey);
       text-transform: uppercase;
       letter-spacing: 0.08em;
       margin-bottom: 0.5rem;
@@ -41,8 +48,8 @@
     button {
       width: 100%;
       padding: 0.875rem 1rem;
-      border: 1px solid #D9D7D0;
-      background: #FAF9F5;
+      border: 1px solid var(--faint);
+      background: #FFFFFF;
       color: #202020;
       font-size: 0.95rem;
       cursor: pointer;
@@ -50,7 +57,7 @@
       text-align: left;
     }
 
-    button:hover { background: #f7f7f7; }
+    button:hover { border-color: var(--grey); }
 
     .row-btn {
       display: flex;
@@ -60,8 +67,7 @@
 
     .key {
       font-size: 0.7rem;
-      color: #6F6F6A;
-      background: #f2f2f2;
+      color: var(--grey);
       padding: 0.2em 0.5em;
       border-radius: 3px;
       font-family: monospace;
@@ -69,7 +75,7 @@
     }
 
     #btn-new-project {
-      color: #6F6F6A;
+      color: var(--grey);
       border-style: dashed;
     }
 
@@ -84,7 +90,7 @@
     input[type="text"] {
       width: 100%;
       padding: 0.875rem 1rem;
-      border: 1px solid #D9D7D0;
+      border: 1px solid var(--faint);
       border-radius: 5px;
       font-size: 0.95rem;
       outline: none;
@@ -99,12 +105,12 @@
       text-align: center;
     }
 
-    #btn-confirm-project:hover { background: #C96D07; }
+    #btn-confirm-project:hover { background: #C96D07; border-color: #C96D07; }
 
     .btn-expand {
       border: none;
       background: none;
-      color: #6F6F6A;
+      color: var(--grey);
       font-size: 0.75rem;
       padding: 0.2rem;
       text-align: center;
@@ -115,24 +121,24 @@
     .btn-expand:hover { color: #202020; background: none; }
 
     .wt-name { display: block; }
-    .wt-sub  { display: block; font-size: 0.75rem; color: #6F6F6A; margin-top: 0.15rem; }
+    .wt-sub  { display: block; font-size: 0.75rem; color: var(--grey); margin-top: 0.15rem; }
 
     #confirmation-msg {
       font-size: 0.95rem;
-      color: #6F6F6A;
+      color: var(--grey);
       text-align: center;
     }
 
     #screen-blocked p {
       font-size: 0.95rem;
-      color: #6F6F6A;
+      color: var(--grey);
       text-align: center;
       line-height: 1.6;
     }
 
     .project-selected {
       border-color: #202020;
-      background: #FAF9F5;
+      background: #FFFFFF;
     }
 
     .inline-worktypes {
@@ -146,11 +152,11 @@
       bottom: 1rem;
       right: 1rem;
       font-size: 0.7rem;
-      color: #6F6F6A;
+      color: var(--grey);
       text-decoration: none;
     }
 
-    a.logs-link:hover { color: #202020; }
+    a.logs-link:hover { color: #ED8008; }
 
     a.brand {
       position: fixed;
@@ -158,7 +164,7 @@
       left: 1.75rem;
       font-size: 0.78rem;
       letter-spacing: 0.01em;
-      color: #6F6F6A;
+      color: var(--grey);
       text-decoration: none;
     }
     a.brand:hover { color: #ED8008; }
@@ -189,7 +195,7 @@
       justify-content: center;
       border: none;
       background: none;
-      color: #6F6F6A;
+      color: var(--grey);
       font-size: 0.7rem;
       letter-spacing: 0.15em;
       cursor: pointer;
@@ -203,14 +209,14 @@
     .project-row:hover .dots-btn,
     .dots-btn.active { opacity: 1; }
 
-    .dots-btn:hover { background: rgba(0,0,0,0.05); color: #202020; }
+    .dots-btn:hover { color: #ED8008; }
 
     .project-menu {
       position: absolute;
       right: 0;
       top: calc(100% + 2px);
-      background: #FAF9F5;
-      border: 1px solid #D9D7D0;
+      background: #FFFFFF;
+      border: 1px solid var(--faint);
       border-radius: 6px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.07);
       z-index: 200;
@@ -223,7 +229,7 @@
       width: 100%;
       padding: 8px 12px;
       font-size: 0.82rem;
-      color: #6F6F6A;
+      color: var(--grey);
       text-align: left;
       background: none;
       border: none;
@@ -231,13 +237,13 @@
       cursor: pointer;
     }
 
-    .menu-item:hover { background: #f5f5f5; color: #202020; }
+    .menu-item:hover { color: #202020; }
 
     .rename-input {
       flex: 1;
       min-width: 0;
       border: none;
-      border-bottom: 1px solid #D9D7D0;
+      border-bottom: 1px solid var(--faint);
       background: transparent;
       font-size: 0.95rem;
       font-family: inherit;
@@ -286,7 +292,7 @@
     }
 
     .project-row.open .type-btn { transform: none; }
-    .type-btn:hover { border-color: #202020; background: #FAF9F5; }
+    .type-btn:hover { border-color: #202020; }
 
     .project-row.open .row-btn { border-color: #202020; }
     .project-row.open .key,
@@ -317,6 +323,7 @@
   </div>
 
   <script src="store.js"></script>
+  <script src="shared.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

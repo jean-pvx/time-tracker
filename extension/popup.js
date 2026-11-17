@@ -2,18 +2,29 @@ let appData        = { projects: [], entries: [] };
 let recentProjects  = [];
 let extrasExpanded  = false;
 let idleTimer       = null;
+let idleArmed       = false;  // the 10 s auto-close only runs on the project list
 let openRowName     = null;   // project whose Sell/Build/Other tray is open
 let rowEls          = {};     // project name → row element
 const WORK_TYPES    = ['Sell', 'Build', 'Other'];
 let settings        = DEFAULT_SETTINGS;
 
+// Closes after 10 s without a click or key — but only counts while this tab is
+// actually in front of you. If Brave is behind another app, the question
+// waits instead of disappearing unseen.
 function resetIdleTimer() {
   clearTimeout(idleTimer);
-  idleTimer = setTimeout(closeSelf, 10000);
+  if (!idleArmed || !document.hasFocus()) return;
+  idleTimer = setTimeout(closeUnanswered, 10000);
+}
+
+function closeUnanswered() {
+  addTrace('closed', 'no answer within 10 s').finally(closeSelf);
 }
 
 document.addEventListener('click', resetIdleTimer);
 document.addEventListener('keydown', resetIdleTimer);
+window.addEventListener('focus', resetIdleTimer);
+window.addEventListener('blur', () => clearTimeout(idleTimer));
 
 // ── Data layer ────────────────────────────────────────────────────────────
 
@@ -41,15 +52,10 @@ function upsertProject(name) {
 }
 
 const FIXED_PROJECTS  = ['Internal', 'Non-work'];
-const PROJECT_COLORS  = ['#BF7C2A','#C09C6F','#5F503E','#9C9C9C','#E1E4E1'];
-const INTERNAL_COLOR  = '#A7AEB4';
-const NONWORK_COLOR   = '#C7C3A5';
 
+// Colours come from shared.js, like the Logbook and the Projects page.
 function projectColor(name) {
-  if (name === 'Non-work') return NONWORK_COLOR;
-  if (name === 'Internal') return INTERNAL_COLOR;
-  const idx = appData.projects.findIndex(p => p.name === name);
-  return PROJECT_COLORS[(idx < 0 ? 0 : idx) % PROJECT_COLORS.length];
+  return colorFor(name, appData.projects);
 }
 
 function logEntry(project, workType) {
@@ -66,6 +72,8 @@ function showScreen(id) {
 }
 
 function done(label) {
+  idleArmed = false;
+  clearTimeout(idleTimer);
   document.getElementById('confirmation-msg').textContent = label;
   showScreen('screen-done');
   setTimeout(() => {
@@ -339,6 +347,7 @@ async function init() {
   await loadAppData();
   renderProjects();
   showScreen('screen-project');
+  idleArmed = true;
   resetIdleTimer();
   if (wantsNewProject) {
     document.getElementById('btn-new-project').click();
